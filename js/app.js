@@ -160,6 +160,30 @@ function guardarUsuario(evento) {
     }
 }
 
+// CREATE: envia un usuario nuevo con POST
+async function crearUsuario(datos) {
+    mostrarMensaje("Creando usuario...", "");
+    try {
+        const respuesta = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(datos)
+        });
+        if (!respuesta.ok) {
+            throw new Error("Error HTTP: " + respuesta.status);
+        }
+        const nuevo = await respuesta.json();
+        nuevo.id = siguienteId();
+        usuarios.push(nuevo);
+        mostrarUsuarios();
+        formUsuario.reset();
+        mostrarMensaje(`Usuario "${nuevo.name}" creado con ID ${nuevo.id}.`, "exito");
+    } catch (error) {
+        console.error("Error al crear:", error);
+        mostrarMensaje("No fue posible crear el usuario.", "error");
+    }
+}
+
 // RETO 2: Limpiar resultados
 function limpiarResultados() {
     contenedor.innerHTML = "";
