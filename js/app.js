@@ -1,11 +1,16 @@
-// Variables
+// Variables API y elementos del DOM
 const url = "https://jsonplaceholder.typicode.com/users";
 const botonCargar = document.querySelector("#btnCargar");
 const botonLimpiar = document.querySelector("#btnLimpiar");
+const botonCancelar = document.querySelector("#btnCancelar");
+const botonGuardar = document.querySelector("#btnGuardar");
 const formBuscar = document.querySelector("#formBuscar");
+const formUsuario = document.querySelector("#formUsuario");
+const tituloFormulario = document.querySelector("#tituloFormulario");
 const inputId = document.querySelector("#idUsuario");
 const contenedor = document.querySelector("#usuarios");
 const totalUsuarios = document.querySelector("#totalUsuarios");
+const mensaje = document.querySelector("#mensaje");
 
 // Eventos
 botonCargar.addEventListener("click", cargarUsuarios);
