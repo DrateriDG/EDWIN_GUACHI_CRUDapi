@@ -184,6 +184,50 @@ async function crearUsuario(datos) {
     }
 }
 
+// Funcion que pasa los datos de una tarjeta al formulario para editar
+function cargarEnFormulario(id) {
+    const usuario = usuarios.find(u => u.id === id);
+    document.querySelector("#nombre").value = usuario.name;
+    document.querySelector("#usuario").value = usuario.username;
+    document.querySelector("#email").value = usuario.email;
+    document.querySelector("#telefono").value = usuario.phone;
+    document.querySelector("#ciudad").value = usuario.address.city;
+    document.querySelector("#sitio").value = usuario.website;
+
+    idEditando = id;
+    tituloFormulario.textContent = `Editando usuario ${id}`;
+    botonGuardar.textContent = "Guardar cambios";
+    botonCancelar.hidden = false;
+    formUsuario.scrollIntoView();
+}
+
+// UPDATE: envia los cambios con PUT
+async function actualizarUsuario(id, datos) {
+    mostrarMensaje("Actualizando usuario...", "");
+    const original = usuarios.find(u => u.id === id);
+    const actualizado = { ...original, ...datos, address: { ...original.address, ...datos.address } };
+    try {
+        // Los usuarios creados localmente (id > 10) no existen en la API de prueba
+        if (id <= 10) {
+            const respuesta = await fetch(`${url}/${id}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(actualizado)
+            });
+            if (!respuesta.ok) {
+                throw new Error("Error HTTP: " + respuesta.status);
+            }
+        }
+        usuarios = usuarios.map(u => (u.id === id ? actualizado : u));
+        mostrarUsuarios();
+        salirModoEdicion();
+        mostrarMensaje(`Usuario ${id} actualizado correctamente.`, "exito");
+    } catch (error) {
+        console.error("Error al actualizar:", error);
+        mostrarMensaje("No fue posible actualizar el usuario.", "error");
+    }
+}
+
 // RETO 2: Limpiar resultados
 function limpiarResultados() {
     contenedor.innerHTML = "";
