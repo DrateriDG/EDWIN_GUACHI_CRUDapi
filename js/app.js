@@ -1,114 +1,275 @@
-// Variables
+// Variables API y elementos del DOM
 const url = "https://jsonplaceholder.typicode.com/users";
 const botonCargar = document.querySelector("#btnCargar");
 const botonLimpiar = document.querySelector("#btnLimpiar");
+const botonCancelar = document.querySelector("#btnCancelar");
+const botonGuardar = document.querySelector("#btnGuardar");
 const formBuscar = document.querySelector("#formBuscar");
+const formUsuario = document.querySelector("#formUsuario");
+const tituloFormulario = document.querySelector("#tituloFormulario");
 const inputId = document.querySelector("#idUsuario");
 const contenedor = document.querySelector("#usuarios");
 const totalUsuarios = document.querySelector("#totalUsuarios");
+const mensaje = document.querySelector("#mensaje");
+
+// Variables para operaciones en los datos de la API
+let usuarios = [];
+let idEditando = null;
 
 // Eventos
 botonCargar.addEventListener("click", cargarUsuarios);
 botonLimpiar.addEventListener("click", limpiarResultados);
+botonCancelar.addEventListener("click", salirModoEdicion);
 formBuscar.addEventListener("submit", buscarUsuarioPorId);
+formUsuario.addEventListener("submit", guardarUsuario);
 
-// Muestra un mensaje de texto en el contenedor
-function mostrarMensaje(texto) {
-    contenedor.innerHTML = "";
-    const p = document.createElement("p");
-    p.textContent = texto;
-    contenedor.appendChild(p);
+// Funcion para mostrar mensaje de exito o error
+function mostrarMensaje(texto, tipo) {
+    mensaje.textContent = texto;
+    mensaje.className = tipo;
 }
 
-// Crea y agrega una tarjeta al DOM
+// Crea un párrafo con etiqueta en negrita para la tarjeta de usuario
+function crearParrafo(etiqueta, valor) {
+    const p = document.createElement("p");
+    const negrita = document.createElement("strong");
+    negrita.textContent = etiqueta + ": ";
+    p.appendChild(negrita);
+    p.appendChild(document.createTextNode(valor));
+    return p;
+}
+
+// Funcion que crea una tarjeta de usuario con sus botones editar y eliminar
 function crearTarjeta(usuario) {
     const tarjeta = document.createElement("article");
 
-    tarjeta.innerHTML = `
-        <h2>${usuario.name}</h2>
-        <p><strong>ID:</strong> ${usuario.id}</p>
-        <p><strong>Usuario:</strong> ${usuario.username}</p>
-        <p><strong>Email:</strong> ${usuario.email}</p>
-        <p><strong>Teléfono:</strong> ${usuario.phone}</p>
-        <p><strong>Ciudad:</strong> ${usuario.address.city}</p>
-        <a href="https://${usuario.website}"
-           target="_blank"
-           rel="noopener noreferrer">
-           Visitar sitio
-        </a>
-    `;
+    const titulo = document.createElement("h2");
+    titulo.textContent = usuario.name;
+
+    const enlace = document.createElement("a");
+    enlace.href = usuario.website.startsWith("http") ? usuario.website : "https://" + usuario.website;
+    enlace.target = "_blank";
+    enlace.rel = "noopener noreferrer";
+    enlace.textContent = "Visitar sitio";
+
+    const acciones = document.createElement("div");
+    acciones.className = "acciones";
+
+    const btnEditar = document.createElement("button");
+    btnEditar.type = "button";
+    btnEditar.textContent = "Editar";
+    btnEditar.addEventListener("click", () => cargarEnFormulario(usuario.id));
+
+    const btnEliminar = document.createElement("button");
+    btnEliminar.type = "button";
+    btnEliminar.textContent = "Eliminar";
+    btnEliminar.addEventListener("click", () => eliminarUsuario(usuario.id));
+
+    acciones.append(btnEditar, btnEliminar);
+
+    tarjeta.append(
+        titulo,
+        crearParrafo("ID", usuario.id),
+        crearParrafo("Usuario", usuario.username),
+        crearParrafo("Email", usuario.email),
+        crearParrafo("Teléfono", usuario.phone),
+        crearParrafo("Ciudad", usuario.address.city),
+        enlace,
+        acciones
+    );
 
     contenedor.appendChild(tarjeta);
 }
 
-// Cargar todos los usuarios
-function cargarUsuarios() {
-    mostrarMensaje("Cargando usuarios...");
-    totalUsuarios.textContent = "";
-
-    fetch(url)
-        .then(respuesta => {
-            if (!respuesta.ok) {
-                throw new Error("Error HTTP: " + respuesta.status);
-            }
-            return respuesta.json();
-        })
-        .then(datos => {
-            contenedor.innerHTML = "";
-            totalUsuarios.textContent = `Total de usuarios: ${datos.length}`;
-            datos.forEach(crearTarjeta);
-        })
-        .catch(error => {
-            console.error("Error al consumir la API:", error);
-            totalUsuarios.textContent = "";
-            mostrarMensaje("No fue posible cargar los usuarios.");
-        });
+// Funcion que dibuja una lista a partir del arreglo usuarios
+function mostrarUsuarios() {
+    contenedor.innerHTML = "";
+    totalUsuarios.textContent = `Total de usuarios: ${usuarios.length}`;
+    usuarios.forEach(crearTarjeta);
 }
 
-// RETO 1: Buscar usuario por ID
-function buscarUsuarioPorId(evento) {
-    evento.preventDefault(); // evita que el formulario recargue la página
+// Funcion que lee los valores del formulario y arma el objeto usuario
+function leerFormulario() {
+    return {
+        name: document.querySelector("#nombre").value.trim(),
+        username: document.querySelector("#usuario").value.trim(),
+        email: document.querySelector("#email").value.trim(),
+        phone: document.querySelector("#telefono").value.trim(),
+        address: { city: document.querySelector("#ciudad").value.trim() },
+        website: document.querySelector("#sitio").value.trim()
+    };
+}
 
+// Calcula un id nuevo
+function siguienteId() {
+    const ids = usuarios.map(u => u.id);
+    return Math.max(10, ...ids) + 1;
+}
+
+// READ: cargar todos los usuarios
+async function cargarUsuarios() {
+    mostrarMensaje("Cargando usuarios...", "");
+    try {
+        const respuesta = await fetch(url);
+        if (!respuesta.ok) {
+            throw new Error("Error HTTP: " + respuesta.status);
+        }
+        usuarios = await respuesta.json();
+        mostrarUsuarios();
+        mostrarMensaje("Usuarios cargados correctamente.", "exito");
+    } catch (error) {
+        console.error("Error al cargar usuarios:", error);
+        mostrarMensaje("No fue posible cargar los usuarios.", "error");
+    }
+}
+
+// Busca un usuario por ID
+async function buscarUsuarioPorId(evento) {
+    evento.preventDefault();
     const id = Number(inputId.value);
 
     if (!Number.isInteger(id) || id < 1 || id > 10) {
-        totalUsuarios.textContent = "";
-        mostrarMensaje("Ingrese un ID entero entre 1 y 10.");
+        mostrarMensaje("Ingrese un ID entero entre 1 y 10.", "error");
         return;
     }
 
-    mostrarMensaje("Cargando usuario...");
-    totalUsuarios.textContent = "";
+    mostrarMensaje("Buscando usuario...", "");
+    try {
+        const respuesta = await fetch(`${url}/${id}`);
+        if (!respuesta.ok) {
+            throw new Error("Error HTTP: " + respuesta.status);
+        }
+        usuarios = [await respuesta.json()];
+        mostrarUsuarios();
+        mostrarMensaje(`Usuario ${id} encontrado.`, "exito");
+    } catch (error) {
+        console.error("Error en la búsqueda:", error);
+        mostrarMensaje(`No se encontró el usuario con ID ${id}.`, "error");
+    }
+}
 
-    fetch(`${url}/${id}`)
-        .then(respuesta => {
-            if (respuesta.status === 404) {
-                throw new Error("NO_ENCONTRADO");
-            }
+// Decide si se crea o actualiza segun el id
+function guardarUsuario(evento) {
+    evento.preventDefault();
+    const datos = leerFormulario();
+
+    if (idEditando === null) {
+        crearUsuario(datos);
+    } else {
+        actualizarUsuario(idEditando, datos);
+    }
+}
+
+// CREATE: envia un usuario nuevo con POST
+async function crearUsuario(datos) {
+    mostrarMensaje("Creando usuario...", "");
+    try {
+        const respuesta = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(datos)
+        });
+        if (!respuesta.ok) {
+            throw new Error("Error HTTP: " + respuesta.status);
+        }
+        const nuevo = await respuesta.json();
+        nuevo.id = siguienteId();
+        usuarios.push(nuevo);
+        mostrarUsuarios();
+        formUsuario.reset();
+        mostrarMensaje(`Usuario "${nuevo.name}" creado con ID ${nuevo.id}.`, "exito");
+    } catch (error) {
+        console.error("Error al crear:", error);
+        mostrarMensaje("No fue posible crear el usuario.", "error");
+    }
+}
+
+// Funcion que pasa los datos de una tarjeta al formulario para editar
+function cargarEnFormulario(id) {
+    const usuario = usuarios.find(u => u.id === id);
+    document.querySelector("#nombre").value = usuario.name;
+    document.querySelector("#usuario").value = usuario.username;
+    document.querySelector("#email").value = usuario.email;
+    document.querySelector("#telefono").value = usuario.phone;
+    document.querySelector("#ciudad").value = usuario.address.city;
+    document.querySelector("#sitio").value = usuario.website;
+
+    idEditando = id;
+    tituloFormulario.textContent = `Editando usuario ${id}`;
+    botonGuardar.textContent = "Guardar cambios";
+    botonCancelar.hidden = false;
+    formUsuario.scrollIntoView();
+}
+
+// UPDATE: envia los cambios con PUT
+async function actualizarUsuario(id, datos) {
+    mostrarMensaje("Actualizando usuario...", "");
+    const original = usuarios.find(u => u.id === id);
+    const actualizado = { ...original, ...datos, address: { ...original.address, ...datos.address } };
+    try {
+        // Los usuarios creados localmente (id > 10) no existen en la API de prueba
+        if (id <= 10) {
+            const respuesta = await fetch(`${url}/${id}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(actualizado)
+            });
             if (!respuesta.ok) {
                 throw new Error("Error HTTP: " + respuesta.status);
             }
-            return respuesta.json();
-        })
-        .then(usuario => {
-            contenedor.innerHTML = "";
-            totalUsuarios.textContent = "Total de usuarios: 1";
-            crearTarjeta(usuario);
-        })
-        .catch(error => {
-            console.error("Error en la búsqueda:", error);
-            totalUsuarios.textContent = "";
-            if (error.message === "NO_ENCONTRADO") {
-                mostrarMensaje(`No se encontró ningún usuario con el ID ${id}.`);
-            } else {
-                mostrarMensaje("No fue posible realizar la búsqueda. Intente nuevamente.");
-            }
-        });
+        }
+        usuarios = usuarios.map(u => (u.id === id ? actualizado : u));
+        mostrarUsuarios();
+        salirModoEdicion();
+        mostrarMensaje(`Usuario ${id} actualizado correctamente.`, "exito");
+    } catch (error) {
+        console.error("Error al actualizar:", error);
+        mostrarMensaje("No fue posible actualizar el usuario.", "error");
+    }
 }
 
-// RETO 2: Limpiar resultados
+// DELETE: elimina un usuario con DELETE
+async function eliminarUsuario(id) {
+    if (!confirm(`¿Desea eliminar el usuario ${id}?`)) {
+        return;
+    }
+
+    mostrarMensaje("Eliminando usuario...", "");
+    try {
+        // Los usuarios creados localmente (id > 10) no existen en la API de prueba
+        if (id <= 10) {
+            const respuesta = await fetch(`${url}/${id}`, { method: "DELETE" });
+            if (!respuesta.ok) {
+                throw new Error("Error HTTP: " + respuesta.status);
+            }
+        }
+        usuarios = usuarios.filter(u => u.id !== id);
+        mostrarUsuarios();
+        if (idEditando === id) {
+            salirModoEdicion();
+        }
+        mostrarMensaje(`Usuario ${id} eliminado correctamente.`, "exito");
+    } catch (error) {
+        console.error("Error al eliminar:", error);
+        mostrarMensaje("No fue posible eliminar el usuario.", "error");
+    }
+}
+
+// Vuelve el formulario al modo "crear"
+function salirModoEdicion() {
+    idEditando = null;
+    formUsuario.reset();
+    tituloFormulario.textContent = "Nuevo usuario";
+    botonGuardar.textContent = "Crear usuario";
+    botonCancelar.hidden = true;
+}
+
+// Limpiar resultados en pantalla
 function limpiarResultados() {
+    usuarios = [];
     contenedor.innerHTML = "";
     totalUsuarios.textContent = "";
+    mensaje.textContent = "";
     inputId.value = "";
+    salirModoEdicion();
 }
