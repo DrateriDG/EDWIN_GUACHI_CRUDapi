@@ -1,0 +1,114 @@
+// Variables
+const url = "https://jsonplaceholder.typicode.com/users";
+const botonCargar = document.querySelector("#btnCargar");
+const botonLimpiar = document.querySelector("#btnLimpiar");
+const formBuscar = document.querySelector("#formBuscar");
+const inputId = document.querySelector("#idUsuario");
+const contenedor = document.querySelector("#usuarios");
+const totalUsuarios = document.querySelector("#totalUsuarios");
+
+// Eventos
+botonCargar.addEventListener("click", cargarUsuarios);
+botonLimpiar.addEventListener("click", limpiarResultados);
+formBuscar.addEventListener("submit", buscarUsuarioPorId);
+
+// Muestra un mensaje de texto en el contenedor
+function mostrarMensaje(texto) {
+    contenedor.innerHTML = "";
+    const p = document.createElement("p");
+    p.textContent = texto;
+    contenedor.appendChild(p);
+}
+
+// Crea y agrega una tarjeta al DOM
+function crearTarjeta(usuario) {
+    const tarjeta = document.createElement("article");
+
+    tarjeta.innerHTML = `
+        <h2>${usuario.name}</h2>
+        <p><strong>ID:</strong> ${usuario.id}</p>
+        <p><strong>Usuario:</strong> ${usuario.username}</p>
+        <p><strong>Email:</strong> ${usuario.email}</p>
+        <p><strong>Teléfono:</strong> ${usuario.phone}</p>
+        <p><strong>Ciudad:</strong> ${usuario.address.city}</p>
+        <a href="https://${usuario.website}"
+           target="_blank"
+           rel="noopener noreferrer">
+           Visitar sitio
+        </a>
+    `;
+
+    contenedor.appendChild(tarjeta);
+}
+
+// Cargar todos los usuarios
+function cargarUsuarios() {
+    mostrarMensaje("Cargando usuarios...");
+    totalUsuarios.textContent = "";
+
+    fetch(url)
+        .then(respuesta => {
+            if (!respuesta.ok) {
+                throw new Error("Error HTTP: " + respuesta.status);
+            }
+            return respuesta.json();
+        })
+        .then(datos => {
+            contenedor.innerHTML = "";
+            totalUsuarios.textContent = `Total de usuarios: ${datos.length}`;
+            datos.forEach(crearTarjeta);
+        })
+        .catch(error => {
+            console.error("Error al consumir la API:", error);
+            totalUsuarios.textContent = "";
+            mostrarMensaje("No fue posible cargar los usuarios.");
+        });
+}
+
+// RETO 1: Buscar usuario por ID
+function buscarUsuarioPorId(evento) {
+    evento.preventDefault(); // evita que el formulario recargue la página
+
+    const id = Number(inputId.value);
+
+    if (!Number.isInteger(id) || id < 1 || id > 10) {
+        totalUsuarios.textContent = "";
+        mostrarMensaje("Ingrese un ID entero entre 1 y 10.");
+        return;
+    }
+
+    mostrarMensaje("Cargando usuario...");
+    totalUsuarios.textContent = "";
+
+    fetch(`${url}/${id}`)
+        .then(respuesta => {
+            if (respuesta.status === 404) {
+                throw new Error("NO_ENCONTRADO");
+            }
+            if (!respuesta.ok) {
+                throw new Error("Error HTTP: " + respuesta.status);
+            }
+            return respuesta.json();
+        })
+        .then(usuario => {
+            contenedor.innerHTML = "";
+            totalUsuarios.textContent = "Total de usuarios: 1";
+            crearTarjeta(usuario);
+        })
+        .catch(error => {
+            console.error("Error en la búsqueda:", error);
+            totalUsuarios.textContent = "";
+            if (error.message === "NO_ENCONTRADO") {
+                mostrarMensaje(`No se encontró ningún usuario con el ID ${id}.`);
+            } else {
+                mostrarMensaje("No fue posible realizar la búsqueda. Intente nuevamente.");
+            }
+        });
+}
+
+// RETO 2: Limpiar resultados
+function limpiarResultados() {
+    contenedor.innerHTML = "";
+    totalUsuarios.textContent = "";
+    inputId.value = "";
+}

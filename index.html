@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Directorio de usuarios</title>
+    <link rel="stylesheet" href="./css/estilos.css">
+    <script src="./js/app.js" defer></script>
+</head>
+
+<body>
+    <header>
+        <h1>Directorio de usuarios</h1>
+        <p>Información obtenida desde una API REST pública.</p>
+    </header>
+
+    <main>
+        <section class="controles" aria-label="Acciones">
+            <button type="button" id="btnCargar">Cargar usuarios</button>
+            <button type="button" id="btnLimpiar">Limpiar resultados</button>
+        </section>
+
+        <section aria-label="Búsqueda por ID">
+            <form id="formBuscar" class="busqueda">
+                <label for="idUsuario">ID de usuario (1-10)</label>
+                <input type="number" id="idUsuario" min="1" max="10" placeholder="Ej: 3">
+                <button type="submit" id="btnBuscar">Buscar</button>
+            </form>
+        </section>
+
+        <p id="totalUsuarios" aria-live="polite"></p>
+        <section id="usuarios" aria-label="Lista de usuarios" aria-live="polite"></section>
+    </main>
+</body>
+
+</html>
