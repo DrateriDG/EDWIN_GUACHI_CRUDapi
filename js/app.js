@@ -38,23 +38,45 @@ function crearParrafo(etiqueta, valor) {
     p.appendChild(document.createTextNode(valor));
     return p;
 }
-// Crea y agrega una tarjeta al DOM
+
+// Crea una tarjeta de usuario con sus botones editar y eliminar
 function crearTarjeta(usuario) {
     const tarjeta = document.createElement("article");
 
-    tarjeta.innerHTML = `
-        <h2>${usuario.name}</h2>
-        <p><strong>ID:</strong> ${usuario.id}</p>
-        <p><strong>Usuario:</strong> ${usuario.username}</p>
-        <p><strong>Email:</strong> ${usuario.email}</p>
-        <p><strong>Teléfono:</strong> ${usuario.phone}</p>
-        <p><strong>Ciudad:</strong> ${usuario.address.city}</p>
-        <a href="https://${usuario.website}"
-           target="_blank"
-           rel="noopener noreferrer">
-           Visitar sitio
-        </a>
-    `;
+    const titulo = document.createElement("h2");
+    titulo.textContent = usuario.name;
+
+    const enlace = document.createElement("a");
+    enlace.href = usuario.website.startsWith("http") ? usuario.website : "https://" + usuario.website;
+    enlace.target = "_blank";
+    enlace.rel = "noopener noreferrer";
+    enlace.textContent = "Visitar sitio";
+
+    const acciones = document.createElement("div");
+    acciones.className = "acciones";
+
+    const btnEditar = document.createElement("button");
+    btnEditar.type = "button";
+    btnEditar.textContent = "Editar";
+    btnEditar.addEventListener("click", () => cargarEnFormulario(usuario.id));
+
+    const btnEliminar = document.createElement("button");
+    btnEliminar.type = "button";
+    btnEliminar.textContent = "Eliminar";
+    btnEliminar.addEventListener("click", () => eliminarUsuario(usuario.id));
+
+    acciones.append(btnEditar, btnEliminar);
+
+    tarjeta.append(
+        titulo,
+        crearParrafo("ID", usuario.id),
+        crearParrafo("Usuario", usuario.username),
+        crearParrafo("Email", usuario.email),
+        crearParrafo("Teléfono", usuario.phone),
+        crearParrafo("Ciudad", usuario.address.city),
+        enlace,
+        acciones
+    );
 
     contenedor.appendChild(tarjeta);
 }
