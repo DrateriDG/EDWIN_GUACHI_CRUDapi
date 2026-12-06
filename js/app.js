@@ -23,14 +23,21 @@ botonCancelar.addEventListener("click", salirModoEdicion);
 formBuscar.addEventListener("submit", buscarUsuarioPorId);
 formUsuario.addEventListener("submit", guardarUsuario);
 
-// Muestra un mensaje de texto en el contenedor
-function mostrarMensaje(texto) {
-    contenedor.innerHTML = "";
-    const p = document.createElement("p");
-    p.textContent = texto;
-    contenedor.appendChild(p);
+// Funcion para mostrar mensaje de exito o error
+function mostrarMensaje(texto, tipo) {
+    mensaje.textContent = texto;
+    mensaje.className = tipo;
 }
 
+// Crea un párrafo con etiqueta en negrita para la tarjeta de usuario
+function crearParrafo(etiqueta, valor) {
+    const p = document.createElement("p");
+    const negrita = document.createElement("strong");
+    negrita.textContent = etiqueta + ": ";
+    p.appendChild(negrita);
+    p.appendChild(document.createTextNode(valor));
+    return p;
+}
 // Crea y agrega una tarjeta al DOM
 function crearTarjeta(usuario) {
     const tarjeta = document.createElement("article");
