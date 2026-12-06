@@ -123,45 +123,29 @@ async function cargarUsuarios() {
     }
 }
 
-// RETO 1: Buscar usuario por ID
-function buscarUsuarioPorId(evento) {
-    evento.preventDefault(); // evita que el formulario recargue la página
-
+// Busca un usuario por ID
+async function buscarUsuarioPorId(evento) {
+    evento.preventDefault();
     const id = Number(inputId.value);
 
     if (!Number.isInteger(id) || id < 1 || id > 10) {
-        totalUsuarios.textContent = "";
-        mostrarMensaje("Ingrese un ID entero entre 1 y 10.");
+        mostrarMensaje("Ingrese un ID entero entre 1 y 10.", "error");
         return;
     }
 
-    mostrarMensaje("Cargando usuario...");
-    totalUsuarios.textContent = "";
-
-    fetch(`${url}/${id}`)
-        .then(respuesta => {
-            if (respuesta.status === 404) {
-                throw new Error("NO_ENCONTRADO");
-            }
-            if (!respuesta.ok) {
-                throw new Error("Error HTTP: " + respuesta.status);
-            }
-            return respuesta.json();
-        })
-        .then(usuario => {
-            contenedor.innerHTML = "";
-            totalUsuarios.textContent = "Total de usuarios: 1";
-            crearTarjeta(usuario);
-        })
-        .catch(error => {
-            console.error("Error en la búsqueda:", error);
-            totalUsuarios.textContent = "";
-            if (error.message === "NO_ENCONTRADO") {
-                mostrarMensaje(`No se encontró ningún usuario con el ID ${id}.`);
-            } else {
-                mostrarMensaje("No fue posible realizar la búsqueda. Intente nuevamente.");
-            }
-        });
+    mostrarMensaje("Buscando usuario...", "");
+    try {
+        const respuesta = await fetch(`${url}/${id}`);
+        if (!respuesta.ok) {
+            throw new Error("Error HTTP: " + respuesta.status);
+        }
+        usuarios = [await respuesta.json()];
+        mostrarUsuarios();
+        mostrarMensaje(`Usuario ${id} encontrado.`, "exito");
+    } catch (error) {
+        console.error("Error en la búsqueda:", error);
+        mostrarMensaje(`No se encontró el usuario con ID ${id}.`, "error");
+    }
 }
 
 // RETO 2: Limpiar resultados
