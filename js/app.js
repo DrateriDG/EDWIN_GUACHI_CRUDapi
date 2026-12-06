@@ -106,28 +106,21 @@ function siguienteId() {
     return Math.max(10, ...ids) + 1;
 }
 
-// Cargar todos los usuarios
-function cargarUsuarios() {
-    mostrarMensaje("Cargando usuarios...");
-    totalUsuarios.textContent = "";
-
-    fetch(url)
-        .then(respuesta => {
-            if (!respuesta.ok) {
-                throw new Error("Error HTTP: " + respuesta.status);
-            }
-            return respuesta.json();
-        })
-        .then(datos => {
-            contenedor.innerHTML = "";
-            totalUsuarios.textContent = `Total de usuarios: ${datos.length}`;
-            datos.forEach(crearTarjeta);
-        })
-        .catch(error => {
-            console.error("Error al consumir la API:", error);
-            totalUsuarios.textContent = "";
-            mostrarMensaje("No fue posible cargar los usuarios.");
-        });
+// READ: cargar todos los usuarios
+async function cargarUsuarios() {
+    mostrarMensaje("Cargando usuarios...", "");
+    try {
+        const respuesta = await fetch(url);
+        if (!respuesta.ok) {
+            throw new Error("Error HTTP: " + respuesta.status);
+        }
+        usuarios = await respuesta.json();
+        mostrarUsuarios();
+        mostrarMensaje("Usuarios cargados correctamente.", "exito");
+    } catch (error) {
+        console.error("Error al cargar usuarios:", error);
+        mostrarMensaje("No fue posible cargar los usuarios.", "error");
+    }
 }
 
 // RETO 1: Buscar usuario por ID
