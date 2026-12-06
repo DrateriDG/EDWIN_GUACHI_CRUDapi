@@ -255,7 +255,7 @@ async function eliminarUsuario(id) {
     }
 }
 
-// Volver el formulario al modo "crear"
+// Vuelve el formulario al modo "crear"
 function salirModoEdicion() {
     idEditando = null;
     formUsuario.reset();
@@ -264,9 +264,12 @@ function salirModoEdicion() {
     botonCancelar.hidden = true;
 }
 
-// RETO 2: Limpiar resultados
+// Limpiar resultados en pantalla
 function limpiarResultados() {
+    usuarios = [];
     contenedor.innerHTML = "";
     totalUsuarios.textContent = "";
+    mensaje.textContent = "";
     inputId.value = "";
+    salirModoEdicion();
 }
