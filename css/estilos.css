@@ -32,11 +32,12 @@ header {
     margin-bottom: 30px;
 }
 
-/* Controles de formulario heredan la fuente y el tamaño */
+/* Botones y campos con bordes ligeramente redondos */
 button,
 input {
     font-family: inherit;
     font-size: 16px;
+    border-radius: 4px;
 }
 
 button {
@@ -46,6 +47,7 @@ button {
 
 input {
     padding: 8px;
+    border: 1px solid #999;
 }
 
 /* Barras de acciones y búsqueda */
@@ -58,19 +60,24 @@ input {
     margin-bottom: 20px;
 }
 
-/* Formulario de crear y editar */
+/* Formulario de crear y editar: etiqueta arriba y campo abajo */
 .formulario {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-width: 500px;
     background-color: white;
     padding: 20px;
     border-radius: 8px;
     margin-bottom: 20px;
 }
 
+.formulario label {
+    margin-top: 10px;
+}
+
 .formulario .controles {
-    grid-column: 1 / -1;
+    margin-top: 20px;
     margin-bottom: 0;
 }
 
