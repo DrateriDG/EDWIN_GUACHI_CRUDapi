@@ -39,7 +39,7 @@ function crearParrafo(etiqueta, valor) {
     return p;
 }
 
-// Crea una tarjeta de usuario con sus botones editar y eliminar
+// Funcion que crea una tarjeta de usuario con sus botones editar y eliminar
 function crearTarjeta(usuario) {
     const tarjeta = document.createElement("article");
 
@@ -79,6 +79,13 @@ function crearTarjeta(usuario) {
     );
 
     contenedor.appendChild(tarjeta);
+}
+
+// Funcion que dibuja una lista a partir del arreglo usuarios
+function mostrarUsuarios() {
+    contenedor.innerHTML = "";
+    totalUsuarios.textContent = `Total de usuarios: ${usuarios.length}`;
+    usuarios.forEach(crearTarjeta);
 }
 
 // Cargar todos los usuarios
