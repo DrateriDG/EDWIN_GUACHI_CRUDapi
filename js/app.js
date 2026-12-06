@@ -228,6 +228,33 @@ async function actualizarUsuario(id, datos) {
     }
 }
 
+// DELETE: elimina un usuario con DELETE
+async function eliminarUsuario(id) {
+    if (!confirm(`¿Desea eliminar el usuario ${id}?`)) {
+        return;
+    }
+
+    mostrarMensaje("Eliminando usuario...", "");
+    try {
+        // Los usuarios creados localmente (id > 10) no existen en la API de prueba
+        if (id <= 10) {
+            const respuesta = await fetch(`${url}/${id}`, { method: "DELETE" });
+            if (!respuesta.ok) {
+                throw new Error("Error HTTP: " + respuesta.status);
+            }
+        }
+        usuarios = usuarios.filter(u => u.id !== id);
+        mostrarUsuarios();
+        if (idEditando === id) {
+            salirModoEdicion();
+        }
+        mostrarMensaje(`Usuario ${id} eliminado correctamente.`, "exito");
+    } catch (error) {
+        console.error("Error al eliminar:", error);
+        mostrarMensaje("No fue posible eliminar el usuario.", "error");
+    }
+}
+
 // RETO 2: Limpiar resultados
 function limpiarResultados() {
     contenedor.innerHTML = "";
