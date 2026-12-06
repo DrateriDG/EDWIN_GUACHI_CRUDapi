@@ -12,6 +12,10 @@ const contenedor = document.querySelector("#usuarios");
 const totalUsuarios = document.querySelector("#totalUsuarios");
 const mensaje = document.querySelector("#mensaje");
 
+// Variables para operaciones en los datos de la API
+let usuarios = [];
+let idEditando = null;
+
 // Eventos
 botonCargar.addEventListener("click", cargarUsuarios);
 botonLimpiar.addEventListener("click", limpiarResultados);
