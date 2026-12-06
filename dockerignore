@@ -1,0 +1,8 @@
+# Control de versiones
+.git
+.gitignore
+
+# Documentación y archivos de Docker
+README.md
+Dockerfile
+.dockerignore
