@@ -7,6 +7,7 @@ Aplicación web que consume una API REST pública con JavaScript e implementa la
 - CSS3
 - JavaScript (fetch, async/await y manipulación del DOM)
 - API REST: [JSONPlaceholder](https://jsonplaceholder.typicode.com/users)
+- Docker y nginx (para contenerizar el proyecto)
 
 ## Funcionalidades
 
@@ -26,6 +27,8 @@ Además:
 ## Estructura del proyecto
 ```
 crud-usuarios/
+├── .dockerignore
+├── Dockerfile
 ├── index.html
 ├── README.md
 ├── css/
@@ -44,6 +47,39 @@ crud-usuarios/
 
 No requiere instalar dependencias, pero sí conexión a internet para consumir la API.
 
+## Ejecutar con Docker
+Requisito: tener [Docker](https://www.docker.com/products/docker-desktop/) instalado y abierto.
+
+### Opción 1: usar la imagen publicada en Docker Hub
+```bash
+docker run -d -p 8080:80 --name crud-usuarios TU_USUARIO/crud-usuarios:latest
+```
+
+### Opción 2: construir la imagen desde el código fuente
+Desde la carpeta raíz del proyecto (donde está el `Dockerfile`):
+```bash
+docker build -t TU_USUARIO/crud-usuarios:1.0 .
+docker run -d -p 8080:80 --name crud-usuarios TU_USUARIO/crud-usuarios:1.0
+```
+
+Luego abrir http://localhost:8080 en el navegador.
+
+### Detener y eliminar el contenedor
+```bash
+docker stop crud-usuarios
+docker rm crud-usuarios
+```
+
+### Publicar la imagen en Docker Hub
+```bash
+docker login
+docker tag TU_USUARIO/crud-usuarios:1.0 TU_USUARIO/crud-usuarios:latest
+docker push TU_USUARIO/crud-usuarios:1.0
+docker push TU_USUARIO/crud-usuarios:latest
+```
+
+La imagen usa `nginx:alpine` para servir los archivos estáticos del proyecto.
+
 ## Verificación con las herramientas del navegador
 1. Abrir las herramientas de desarrollo con **F12**.
 2. En **Network**, filtrar por **Fetch/XHR** y revisar el método, la URL, el código de estado y el contenido enviado (*Payload*) de cada petición.
@@ -58,4 +94,4 @@ JSONPlaceholder **simula** las operaciones de escritura, pero no guarda los camb
 - Los usuarios creados localmente (id mayor a 10) se editan y eliminan solo en pantalla, porque la API devuelve error 500 para ids que no existen.
 
 ## Autor
-Edwin Guachi - Programacion Web
+Nombre del estudiante - Nombre del curso
