@@ -255,6 +255,15 @@ async function eliminarUsuario(id) {
     }
 }
 
+// Volver el formulario al modo "crear"
+function salirModoEdicion() {
+    idEditando = null;
+    formUsuario.reset();
+    tituloFormulario.textContent = "Nuevo usuario";
+    botonGuardar.textContent = "Crear usuario";
+    botonCancelar.hidden = true;
+}
+
 // RETO 2: Limpiar resultados
 function limpiarResultados() {
     contenedor.innerHTML = "";
