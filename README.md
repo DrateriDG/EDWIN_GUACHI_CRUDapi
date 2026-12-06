@@ -58,4 +58,4 @@ JSONPlaceholder **simula** las operaciones de escritura, pero no guarda los camb
 - Los usuarios creados localmente (id mayor a 10) se editan y eliminan solo en pantalla, porque la API devuelve error 500 para ids que no existen.
 
 ## Autor
-Nombre del estudiante - Nombre del curso
+Edwin Guachi - Programacion Web
