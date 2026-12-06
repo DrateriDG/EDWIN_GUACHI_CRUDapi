@@ -4,23 +4,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Directorio de usuarios</title>
+    <title>CRUD de usuarios</title>
     <link rel="stylesheet" href="./css/estilos.css">
     <script src="./js/app.js" defer></script>
 </head>
 
 <body>
+    <!-- Encabezado -->
     <header>
-        <h1>Directorio de usuarios</h1>
-        <p>Información obtenida desde una API REST pública.</p>
+        <h1>CRUD de usuarios</h1>
+        <p>Crear, consultar, actualizar y eliminar usuarios con una API REST pública.</p>
     </header>
 
     <main>
+        <!-- Acciones generales -->
         <section class="controles" aria-label="Acciones">
             <button type="button" id="btnCargar">Cargar usuarios</button>
             <button type="button" id="btnLimpiar">Limpiar resultados</button>
         </section>
 
+        <!-- Búsqueda por ID -->
         <section aria-label="Búsqueda por ID">
             <form id="formBuscar" class="busqueda">
                 <label for="idUsuario">ID de usuario (1-10)</label>
@@ -29,8 +32,39 @@
             </form>
         </section>
 
-        <p id="totalUsuarios" aria-live="polite"></p>
-        <section id="usuarios" aria-label="Lista de usuarios" aria-live="polite"></section>
+        <!-- Formulario para crear y actualizar -->
+        <section aria-labelledby="tituloFormulario">
+            <h2 id="tituloFormulario">Nuevo usuario</h2>
+            <form id="formUsuario" class="formulario">
+                <label for="nombre">Nombre</label>
+                <input type="text" id="nombre" required>
+
+                <label for="usuario">Usuario</label>
+                <input type="text" id="usuario" required>
+
+                <label for="email">Email</label>
+                <input type="email" id="email" required>
+
+                <label for="telefono">Teléfono</label>
+                <input type="text" id="telefono" required>
+
+                <label for="ciudad">Ciudad</label>
+                <input type="text" id="ciudad" required>
+
+                <label for="sitio">Sitio web</label>
+                <input type="text" id="sitio" placeholder="ejemplo.com" required>
+
+                <div class="controles">
+                    <button type="submit" id="btnGuardar">Crear usuario</button>
+                    <button type="button" id="btnCancelar" hidden>Cancelar edición</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Mensajes y resultados -->
+        <p id="mensaje" role="status"></p>
+        <p id="totalUsuarios"></p>
+        <section id="usuarios"></section>
     </main>
 </body>
 
