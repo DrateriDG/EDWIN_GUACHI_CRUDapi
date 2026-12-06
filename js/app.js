@@ -19,7 +19,9 @@ let idEditando = null;
 // Eventos
 botonCargar.addEventListener("click", cargarUsuarios);
 botonLimpiar.addEventListener("click", limpiarResultados);
+botonCancelar.addEventListener("click", salirModoEdicion);
 formBuscar.addEventListener("submit", buscarUsuarioPorId);
+formUsuario.addEventListener("submit", guardarUsuario);
 
 // Muestra un mensaje de texto en el contenedor
 function mostrarMensaje(texto) {
