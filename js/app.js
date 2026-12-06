@@ -148,6 +148,18 @@ async function buscarUsuarioPorId(evento) {
     }
 }
 
+// Decide si se crea o actualiza segun el id
+function guardarUsuario(evento) {
+    evento.preventDefault();
+    const datos = leerFormulario();
+
+    if (idEditando === null) {
+        crearUsuario(datos);
+    } else {
+        actualizarUsuario(idEditando, datos);
+    }
+}
+
 // RETO 2: Limpiar resultados
 function limpiarResultados() {
     contenedor.innerHTML = "";
