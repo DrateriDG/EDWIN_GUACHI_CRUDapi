@@ -88,6 +88,18 @@ function mostrarUsuarios() {
     usuarios.forEach(crearTarjeta);
 }
 
+// Funcion que lee los valores del formulario y arma el objeto usuario
+function leerFormulario() {
+    return {
+        name: document.querySelector("#nombre").value.trim(),
+        username: document.querySelector("#usuario").value.trim(),
+        email: document.querySelector("#email").value.trim(),
+        phone: document.querySelector("#telefono").value.trim(),
+        address: { city: document.querySelector("#ciudad").value.trim() },
+        website: document.querySelector("#sitio").value.trim()
+    };
+}
+
 // Cargar todos los usuarios
 function cargarUsuarios() {
     mostrarMensaje("Cargando usuarios...");
