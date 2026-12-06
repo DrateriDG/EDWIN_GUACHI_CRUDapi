@@ -100,6 +100,12 @@ function leerFormulario() {
     };
 }
 
+// Calcula un id nuevo
+function siguienteId() {
+    const ids = usuarios.map(u => u.id);
+    return Math.max(10, ...ids) + 1;
+}
+
 // Cargar todos los usuarios
 function cargarUsuarios() {
     mostrarMensaje("Cargando usuarios...");
