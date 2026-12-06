@@ -1,25 +1,93 @@
+/* Reglas generales */
 * {
     box-sizing: border-box;
 }
 
+/* Fuente 1: Arial (texto) | Tamaños fijos: 16px y 24px */
 body {
     font-family: Arial, sans-serif;
+    font-size: 16px;
     margin: 0;
     padding: 30px;
     background-color: #f4f4f4;
 }
 
+/* Fuente 2: Courier New (títulos) */
+h1,
+h2 {
+    font-family: "Courier New", monospace;
+}
+
+h1 {
+    font-size: 24px;
+}
+
+h2 {
+    font-size: 16px;
+}
+
+/* Encabezado */
 header {
     text-align: center;
     margin-bottom: 30px;
 }
 
+/* Controles de formulario heredan la fuente y el tamaño */
+button,
+input {
+    font-family: inherit;
+    font-size: 16px;
+}
+
 button {
     padding: 10px 20px;
     cursor: pointer;
+}
+
+input {
+    padding: 8px;
+}
+
+/* Barras de acciones y búsqueda */
+.controles,
+.busqueda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
     margin-bottom: 20px;
 }
 
+/* Formulario de crear y editar */
+.formulario {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 10px;
+    background-color: white;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.formulario .controles {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+}
+
+/* Mensajes de éxito y error */
+#mensaje {
+    font-weight: bold;
+}
+
+.exito {
+    color: #1b7a2f;
+}
+
+.error {
+    color: #b00020;
+}
+
+/* Lista de tarjetas */
 #usuarios {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -31,16 +99,10 @@ button {
     padding: 20px;
     border-radius: 8px;
 }
-.controles,
-.busqueda {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-    margin-bottom: 20px;
-}
 
-.controles button,
-.busqueda button {
-    margin-bottom: 0;
+/* Botones dentro de cada tarjeta */
+.acciones {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
 }
